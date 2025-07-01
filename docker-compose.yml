@@ -1,0 +1,22 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    # コンテナが落ちてもデータが消えないようにボリュームを設定
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # コンテナが再起動されても常に立ち上がるように設定
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password # ルートユーザーのパスワード
+      MYSQL_DATABASE: survey_app       # 作成したいデータベース名
+      MYSQL_USER: survey_user          # 作成したいユーザー名
+      MYSQL_PASSWORD: your_password    # 作成したユーザーのパスワード
+    ports:
+      # PCの3306番ポートとコンテナの3306番ポートを接続
+      - "3306:3306"
+
+volumes:
+  mysql_data:

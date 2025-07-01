@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// アンケート全体
+model Survey {
+  id          String     @id @default(cuid())
+  title       String     // タイトル
+  description String?    // 説明文
+  createdAt   DateTime   @default(now())
+  questions   Question[] // このアンケートに紐づく質問
+}
+
+// 質問
+model Question {
+  id        String    @id @default(cuid())
+  text      String    // 質問文
+  type      String    // 質問タイプ（例: "TEXT", "SINGLE_CHOICE", "MULTIPLE_CHOICE"）
+  surveyId  String
+  survey    Survey    @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  options   Option[]  // 選択式の質問の場合の選択肢
+  answers   Answer[]
+}
+
+// 選択肢
+model Option {
+  id         String   @id @default(cuid())
+  text       String   // 選択肢のテキスト
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+// 回答
+model Answer {
+  id         String   @id @default(cuid())
+  // 誰が回答したかを識別するID。簡易的にはセッションIDなどでも良い
+  respondentId String
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  // テキスト回答、または選択されたOptionのIDを保存する
+  value      String
+  createdAt  DateTime @default(now())
+}
